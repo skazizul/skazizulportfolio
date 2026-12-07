@@ -1,0 +1,89 @@
+name: Deploy portfolio to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Configure repository base path and site URL
+        shell: bash
+        run: |
+          repo_name="${GITHUB_REPOSITORY#*/}"
+          if [ "$repo_name" = "$GITHUB_REPOSITORY_OWNER.github.io" ]; then
+            site_url="https://$GITHUB_REPOSITORY_OWNER.github.io"
+            base_path="/"
+          else
+            site_url="https://$GITHUB_REPOSITORY_OWNER.github.io/$repo_name"
+            base_path="/$repo_name/"
+          fi
+
+          echo "VITE_SITE_URL=$site_url" >> "$GITHUB_ENV"
+          echo "VITE_BASE_PATH=$base_path" >> "$GITHUB_ENV"
+          echo "VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/mjyrvdlw" >> "$GITHUB_ENV"
+
+          sed -i "s|https://your-domain.example|$site_url|g" index.html
+
+          cat > public/robots.txt <<EOF
+          User-agent: *
+          Allow: /
+          Sitemap: $site_url/sitemap.xml
+          EOF
+
+          cat > public/sitemap.xml <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>$site_url/</loc></url>
+            <url><loc>$site_url/resume</loc></url>
+          </urlset>
+          EOF
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build -- --base "$VITE_BASE_PATH"
+
+      - name: Add GitHub Pages SPA fallback
+        run: cp dist/index.html dist/404.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,16 @@
+{
+  "name": "Azizul Hosen | Java Backend Developer",
+  "short_name": "Azizul Portfolio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
