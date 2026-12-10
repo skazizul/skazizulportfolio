@@ -45,7 +45,6 @@ jobs:
 
           echo "VITE_SITE_URL=$site_url" >> "$GITHUB_ENV"
           echo "VITE_BASE_PATH=$base_path" >> "$GITHUB_ENV"
-          echo "VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/mjyrvdlw" >> "$GITHUB_ENV"
 
           sed -i "s|https://your-domain.example|$site_url|g" index.html
 

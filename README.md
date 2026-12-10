@@ -40,7 +40,8 @@ Copy .env.example to .env and configure:
 - VITE_ANALYTICS_CONSENT_REQUIRED: set to true when your legal/privacy
   requirements require opt-in consent.
 - VITE_FORMSPREE_ENDPOINT: the Formspree form endpoint used by the contact
-  form.
+  form. Defaults to the project's configured Formspree form; override it only
+  when using a different form.
 
 No private API key or email credential is used in the browser. GitHub data is
 read from the public REST API, and the contribution calendar uses the public
@@ -76,7 +77,6 @@ favicon and manifest are served from public/.
   copy its script URL and website ID into .env. View page views and custom
   events such as CV downloads, project clicks and contact submissions in the
   Umami dashboard.
-- Formspree: create a form, verify the destination email in Formspree, then
-  place the generated endpoint in VITE_FORMSPREE_ENDPOINT. Until configured,
-  the form validates locally and clearly reports that submission is not
-  connected; it never shows a fake success state.
+- Formspree: the contact form uses the project's configured endpoint by
+  default. If you create a different Formspree form, verify its destination
+  email and set its endpoint in VITE_FORMSPREE_ENDPOINT.

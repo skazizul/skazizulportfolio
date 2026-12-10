@@ -31,7 +31,8 @@ export const siteConfig = {
   },
   contact: {
     provider: "Formspree",
-    endpoint: env.VITE_FORMSPREE_ENDPOINT || "",
+    endpoint:
+      env.VITE_FORMSPREE_ENDPOINT || "https://formspree.io/f/mjyrvdlw",
   },
   seo: {
     defaultTitle: "Azizul Hosen | Java Backend Developer",
